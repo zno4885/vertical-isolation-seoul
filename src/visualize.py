@@ -49,7 +49,7 @@ def fig_stair_share(gu):
     for name, v in zip(g["자치구"], g["계단세대비율"] * 100):
         ax.text(v + 0.15, name, f"{v:.1f}", va="center", fontsize=8, color=SUB)
     ax.set_xlabel("주거 세대 중 계단 세대 비율 (%)")
-    ax.set_title("그림 1. 승강기 없는 3~5층 건물의 3층 이상 세대 비율")
+    ax.set_title("승강기 없는 3~5층 건물의 3층 이상 세대 비율")
     ax.tick_params(left=False)
     return save(fig, "fig1_stair_share_by_gu.png")
 
@@ -62,7 +62,7 @@ def fig_aging_vs_stair(gu, r, p):
     label_points(ax, x, y, gu["자치구"])
     ax.set_xlabel("고령화율: 65세 이상 인구 비율 (%)")
     ax.set_ylabel("계단 세대 비율 (%)")
-    ax.set_title(f"그림 2. 고령화율이 높다고 계단 세대가 많지는 않다 (r = {r:.2f}, p = {p:.2f})")
+    ax.set_title(f"고령화율이 높다고 계단 세대가 많지는 않다 (r = {r:.2f}, p = {p:.2f})")
     ax.text(0.99, 0.02, "원의 크기 = 추정 고립 노인 수", transform=ax.transAxes, ha="right", fontsize=8, color=SUB)
     ax.grid(color="#ececec", lw=0.8)
     ax.set_axisbelow(True)
@@ -92,7 +92,7 @@ def fig_supply_vs_need(gu, h2):
         ax.legend(frameon=False, fontsize=8, loc="lower right")
         ax.grid(color="#ececec", lw=0.8)
         ax.set_axisbelow(True)
-    fig.suptitle("그림 3. 공공 방문은 필요를 따라가지 않고, 본인이 신청하는 방문요양은 따라간다",
+    fig.suptitle("공공 방문은 필요를 따라가지 않고, 본인이 신청하는 방문요양은 따라간다",
                  x=0.01, ha="left", fontsize=12, fontweight="bold")
     fig.tight_layout()
     return save(fig, "fig3_supply_vs_need.png")
@@ -110,7 +110,7 @@ def fig_gap(gu):
     for name, v in zip(g["자치구"], g["고립노인1인당방문건수"]):
         ax.text(v + 0.1, name, f"{v:.1f}", va="center", fontsize=8, color=SUB)
     ax.set_xlabel("추정 고립 노인 1인당 연간 방문건수 (건)")
-    ax.set_title("그림 4. 방문 서비스 격차: 주황색은 하위 3분의 1(방문 부족 구)")
+    ax.set_title("방문 서비스 격차: 주황색은 하위 3분의 1(방문 부족 구)")
     ax.tick_params(left=False)
     return save(fig, "fig4_visit_gap_by_gu.png")
 
@@ -129,7 +129,7 @@ def fig_priority(efficiency):
     ax.set_xticks(x)
     ax.set_xticklabels([f"노인의 {b:.0%} 방문" for b in e["방문 예산(전체 노인 대비)"]])
     ax.set_ylabel("만나게 되는 추정 고립 노인 비율 (%)")
-    ax.set_title("그림 5. 같은 방문 인력으로 고립 노인을 더 많이 만나는 순서")
+    ax.set_title("같은 방문 인력으로 고립 노인을 더 많이 만나는 순서")
     ax.legend(frameon=False, fontsize=8.5, loc="upper left")
     ax.grid(axis="y", color="#ececec", lw=0.8)
     ax.set_axisbelow(True)
