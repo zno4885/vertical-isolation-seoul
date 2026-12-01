@@ -19,7 +19,8 @@ def fmt_table(df, percent=(), digits=3):
     return out.to_string(index=False)
 
 
-def build_summary(source, log, profile, h1, h2, h2_75, sens, top, efficiency, info):
+def build_summary(source, log, profile, h1, h2, h2_75, sens, top, efficiency, info,
+                  sim_summary, sim_counts, sim_by_odds, sim_top):
     L = []
     add = L.append
     line = "=" * 78
@@ -95,4 +96,22 @@ def build_summary(source, log, profile, h1, h2, h2_75, sens, top, efficiency, in
     add(fmt_table(top.head(15), percent=["계단세대비율", "누적비율"], digits=2))
     add("  - 효율 기준(노인 1,000명 이상 동 중 계단 세대 비율) 상위 10개 동:")
     add(fmt_table(top.sort_values("효율순위").head(10), percent=["계단세대비율", "누적비율"], digits=2))
+
+    add("\n[7] 시뮬레이션: 노인의 실제 거주 층이 가정과 달라도 결론이 유지되는가")
+    add("  - 방법: 노인이 계단 세대에 살 승산을 서울 전체 0.5~2배로 바꾸고 자치구·동마다 편차를 준 뒤,")
+    add("          동별 노인을 계단 세대와 그 밖의 세대에 무작위로 배치하는 일을 반복한다.")
+    shown = sim_summary.copy()                      # 지표마다 크기가 달라 행별로 자릿수를 정한다
+    for col in ["중앙값", "하위 2.5%", "상위 97.5%"]:
+        shown[col] = sim_summary[col].map(lambda v: f"{v:,.0f}" if abs(v) >= 100 else f"{v:.2f}")
+    add(fmt_table(shown))
+    for key, value in sim_counts.items():
+        add(f"  - {key}: {value:,}")
+    add(fmt_table(sim_by_odds, digits=2))
+    add("  - 기준 추정 상위 20개 동이 시뮬레이션에서도 상위 20위에 든 비율:")
+    add(fmt_table(sim_top.head(10), percent=["상위20위 유지 비율"]))
+    n = sim_counts["반복 횟수"]
+    ok = sim_counts["방문건수 탄력성이 1보다 작은 횟수"] == n
+    add(f"  => 가설 2는 {n:,}번 중 {sim_counts['방문건수 탄력성이 1보다 작은 횟수']:,}번 유지된다"
+        f"{'(거주 층 가정에 좌우되지 않음)' if ok else '(거주 층 가정에 따라 달라짐)'}."
+        f" 고립지수 순 방문은 {sim_counts['고립지수 순이 균등 배분보다 많이 만난 횟수']:,}번에서 균등 배분보다 많이 만난다.")
     return "\n".join(L)

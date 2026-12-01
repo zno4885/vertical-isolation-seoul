@@ -1,7 +1,7 @@
 """main.py - 프로그램 시작점. 아래 순서로 전체 분석을 실행한다.
 
     읽기(loader) -> 전처리(preprocess) -> 지표 생성(features)
-      -> 가설 검증(analysis) -> 표·그림·요약문 저장(visualize, report)
+      -> 가설 검증(analysis) -> 시뮬레이션(simulation) -> 표·그림·요약문 저장(visualize, report)
 
 실행:  python main.py
 옵션:  python main.py --make-slim   (원본 건축물대장에서 12열 축소본을 다시 만든다)
@@ -9,7 +9,7 @@
 import argparse
 import sys
 
-from src import analysis, config, features, loader, preprocess, report, visualize
+from src import analysis, config, features, loader, preprocess, report, simulation, visualize
 
 
 def parse_args():
@@ -57,6 +57,10 @@ def main():
     sens = analysis.sensitivity(buildings, population, gu_stats, features.run_pipeline)
     top, efficiency, info = analysis.priority(dong, gu)
 
+    # 4-2. 시뮬레이션: 노인의 거주 층 자료가 없는 문제를 가상 배치 1,000번으로 보완
+    print("      시뮬레이션 중... (가상 배치 %d회)" % simulation.N_RUNS)
+    sim_summary, sim_counts, sim_by_odds, sim_top, sim_runs = simulation.run(dong, gu)
+
     # 5. 저장
     print("[5/5] 결과 저장 중...")
     save_table(gu.sort_values("추정고립노인65", ascending=False, kind="stable"), "table_gu_index.csv")
@@ -71,12 +75,16 @@ def main():
     save_table(sens, "table_sensitivity.csv")
     save_table(top, "table_priority_dong.csv")
     save_table(efficiency, "table_priority_efficiency.csv")
-    figures = visualize.make_all(gu, h1, h2, efficiency)
+    save_table(sim_summary, "table_simulation_summary.csv")
+    save_table(sim_by_odds, "table_simulation_by_odds.csv")
+    save_table(sim_top, "table_simulation_top20.csv")
+    figures = visualize.make_all(gu, h1, h2, efficiency, sim_runs)
 
-    summary = report.build_summary(source, log, profile, h1, h2, h2_75, sens, top, efficiency, info)
+    summary = report.build_summary(source, log, profile, h1, h2, h2_75, sens, top, efficiency, info,
+                                   sim_summary, sim_counts, sim_by_odds, sim_top)
     (config.OUT_DIR / "summary.txt").write_text(summary, encoding="utf-8")
     print(summary)
-    print(f"\n저장 완료: {config.OUT_DIR} (표 12개, 그림 {len(figures)}개, summary.txt)")
+    print(f"\n저장 완료: {config.OUT_DIR} (표 15개, 그림 {len(figures)}개, summary.txt)")
 
 
 if __name__ == "__main__":

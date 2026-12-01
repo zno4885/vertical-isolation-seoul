@@ -136,8 +136,44 @@ def fig_priority(efficiency):
     return save(fig, "fig5_priority_efficiency.png")
 
 
-def make_all(gu, h1, h2, efficiency):
+def fig_simulation(runs):
+    """그림 6: 시뮬레이션 1,000번의 결과. 왼쪽은 방문건수 탄력성의 분포, 오른쪽은 방문 순서별 효과."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    ax = axes[0]
+    ax.hist(runs["방문건수 탄력성"], bins=30, color=BLUE, edgecolor="white", linewidth=0.8)
+    ax.axvline(1, color=INK, lw=1.2, ls="--")
+    ax.text(0.985, ax.get_ylim()[1] * 0.93, "비례 배분 = 1", ha="right", fontsize=9)
+    ax.set_xlim(-0.05, 1.1)
+    ax.set_xlabel("방문건수 탄력성")
+    ax.set_ylabel("시뮬레이션 횟수")
+    ax.set_title(f"방문건수 탄력성: {len(runs):,}번 모두 1보다 작다" if (runs["방문건수 탄력성"] < 1).all()
+                 else "방문건수 탄력성의 분포")
+    ax.grid(axis="y", color="#ececec", lw=0.8)
+    ax.set_axisbelow(True)
+
+    ax = axes[1]
+    x = runs["서울전체경향(승산비)"]
+    ax.scatter(x, runs["노인수순 배수"], s=9, color=ORANGE, alpha=0.5, label="노인 수 순")
+    ax.scatter(x, runs["고립지수순 배수"], s=9, color=BLUE, alpha=0.5, label="고립지수 순(제안)")
+    ax.axhline(1, color=INK, lw=1.2, ls="--")
+    ax.text(x.max(), 0.45, "점선: 균등 배분 = 1", ha="right", fontsize=9)
+    ax.set_xscale("log")
+    ax.set_xticks([0.5, 0.7, 1, 1.4, 2])
+    ax.set_xticklabels(["0.5배", "0.7배", "1배", "1.4배", "2배"])
+    ax.minorticks_off()
+    ax.set_ylim(0, None)
+    ax.set_xlabel("가상 상황: 노인이 계단 세대에 살 승산 (일반 세대 대비)")
+    ax.set_ylabel("균등 배분 대비 만나는 고립 노인 (배)")
+    ax.set_title("노인의 10%를 방문할 때 순서별 효과")
+    ax.legend(frameon=False, fontsize=8.5, loc="lower left", markerscale=2)
+    ax.grid(color="#ececec", lw=0.8)
+    ax.set_axisbelow(True)
+    fig.tight_layout()
+    return save(fig, "fig6_simulation.png")
+
+
+def make_all(gu, h1, h2, efficiency, sim_runs):
     set_korean_font()
     rel = h1["관계표"].iloc[0]
     return [fig_stair_share(gu), fig_aging_vs_stair(gu, rel["피어슨r"], rel["순열검정p"]),
-            fig_supply_vs_need(gu, h2), fig_gap(gu), fig_priority(efficiency)]
+            fig_supply_vs_need(gu, h2), fig_gap(gu), fig_priority(efficiency), fig_simulation(sim_runs)]
