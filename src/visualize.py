@@ -12,7 +12,7 @@ BLUE, ORANGE, GRAY, INK, SUB = "#257de0", "#f47230", "#b8b8b8", "#191919", "#666
 
 def set_korean_font():
     """운영체제에 설치된 한글 글꼴을 찾아 설정한다. 못 찾으면 경고만 하고 계속 진행한다."""
-    candidates = ["Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"]
+    candidates = ["Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR", "Noto Sans CJK JP"]
     installed = {f.name for f in font_manager.fontManager.ttflist}
     for name in candidates:
         if name in installed:
@@ -102,7 +102,7 @@ def fig_gap(gu):
     """그림 4: 추정 고립 노인 1인당 방문건수(방문 서비스 격차 지표)."""
     g = gu.sort_values("고립노인1인당방문건수", ascending=False)
     seoul = g["방문건수"].sum() / g["추정고립노인65"].sum()
-    low = g["고립노인1인당방문건수"] <= g["고립노인1인당방문건수"].quantile(1 / 3)
+    low = g["방문부족구"]
     fig, ax = plt.subplots(figsize=(6.4, 6.2))
     ax.barh(g["자치구"], g["고립노인1인당방문건수"], color=np.where(low, ORANGE, GRAY), height=0.7)
     ax.axvline(seoul, color=INK, lw=1, ls="--")

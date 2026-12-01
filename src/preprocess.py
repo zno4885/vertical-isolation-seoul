@@ -64,9 +64,9 @@ def clean_buildings(raw):
 
     # --- 전처리 6: 자치구 표기 통일, 서울 25개 자치구가 아닌 행 제거 ---
     df["자치구"] = normalize_gu(df["시군구코드명"])
-    log["자치구 표기가 달랐던 행"] = int((~raw["시군구코드명"].str.startswith("서울특별시 ")).sum())
+    log["자치구 표기 통일('서울시OO구' -> 'OO구')"] = int(raw["시군구코드명"].str.startswith("서울시").sum())
     df = df[df["자치구"].isin(config.SEOUL_GU)]
-    log["서울 25개구 밖 행 제거"] = log["원본 행 수"] - len(df)
+    log["서울 밖 행 제거(경기도 군포시)"] = log["원본 행 수"] - len(df)
 
     # --- 전처리 1: 주거용 주건축물만 남긴다 ---
     is_home = df["주용도코드명"].isin(config.RESIDENTIAL_USES) & (df["주부속구분코드명"] == "주건축물")

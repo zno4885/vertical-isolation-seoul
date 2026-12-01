@@ -30,7 +30,10 @@ def permutation_pvalue(x, y, n=config.N_RESAMPLE, seed=config.RANDOM_SEED):
     x, y = np.asarray(x, float), np.asarray(y, float)
     rng = np.random.default_rng(seed)
     observed = abs(pearson(x, y))
-    shuffled = rng.permuted(np.tile(y, (n, 1)), axis=1)          # n행 각각이 y를 섞은 것
+    # 무작위 실수를 뽑아 크기순으로 줄 세운 순서(argsort)를 섞는 순서로 쓴다.
+    # numpy 버전이 달라도 같은 씨앗이면 같은 결과가 나오는 방식이다.
+    order = rng.random((n, len(y))).argsort(axis=1)
+    shuffled = y[order]                                          # n행 각각이 y를 섞은 것
     xc = (x - x.mean()) / x.std()
     yc = (shuffled - shuffled.mean(axis=1, keepdims=True)) / shuffled.std(axis=1, keepdims=True)
     r = (yc * xc).mean(axis=1)
@@ -252,7 +255,8 @@ def priority(dong, gu, budgets=(0.05, 0.10, 0.20, 0.30), min_elderly=1000):
     def reached(order_col, budget):
         """order_col이 큰 동부터 예산(노인 수)만큼 방문했을 때 만나는 고립 노인의 비율."""
         left, found = budget * total_elderly, 0.0
-        for elderly, iso in d.sort_values(order_col, ascending=False)[["노인65", "추정고립노인65"]].to_numpy():
+        ordered = d.sort_values(order_col, ascending=False, kind="stable")
+        for elderly, iso in ordered[["노인65", "추정고립노인65"]].to_numpy():
             if left <= 0:
                 break
             take = min(elderly, left)              # 마지막 동은 예산이 남은 만큼만 방문
@@ -270,18 +274,18 @@ def priority(dong, gu, budgets=(0.05, 0.10, 0.20, 0.30), min_elderly=1000):
 
     # 동 목록: 규모(추정 고립 노인 수) 순으로 정렬하고, 방문이 특히 부족한 구에 속하는지 표시한다.
     gap = gu.set_index("자치구")["고립노인1인당방문건수"]
-    cut = gap.quantile(1 / 3)                                  # 하위 3분의 1 = 방문 부족 구
-    table = d.sort_values("추정고립노인65", ascending=False).reset_index(drop=True)
+    low_gu = gu.set_index("자치구")["방문부족구"]              # 하위 3분의 1 (features에서 계산)
+    table = d.sort_values("추정고립노인65", ascending=False, kind="stable").reset_index(drop=True)
     table["규모순위"] = table.index + 1
     table["누적비율"] = table["추정고립노인65"].cumsum() / total_iso
     big = table["노인65"] >= min_elderly                       # 노인이 너무 적은 동은 효율 순위에서 제외
     table["효율순위"] = table.loc[big, "계단세대비율"].rank(ascending=False, method="first")   # 제외된 동은 빈칸
     table["구_고립노인1인당방문건수"] = table["자치구"].map(gap)
-    table["방문부족구"] = table["자치구"].map(gap <= cut)
+    table["방문부족구"] = table["자치구"].map(low_gu)
 
     info = {"절반을 덮는 동 수": int((table["누적비율"] < 0.5).sum() + 1), "전체 동 수": len(table),
             "상위 20개 동 누적": float(table["누적비율"].iloc[19]),
-            "방문부족구": sorted(gap[gap <= cut].index)}
+            "방문부족구": sorted(low_gu[low_gu].index)}
     cols = ["규모순위", "효율순위", "자치구", "법정동", "노인65", "노인75", "계단세대비율",
             "추정고립노인65", "추정고립노인75", "누적비율", "구_고립노인1인당방문건수", "방문부족구"]
     return table[cols], efficiency, info

@@ -4,8 +4,9 @@
  2) 수직 고립 지수 = 계단 세대 비율 x 노인 인구 (법정동, 자치구 단위)
  3) 방문 서비스 격차 지표 = 서비스량 / 추정 고립 노인 수 (자치구 단위)
 """
+import math
+
 import numpy as np
-import pandas as pd
 
 from . import config
 
@@ -57,7 +58,10 @@ def build_dong_table(b, pop):
 
     dong["추정고립노인65"] = dong["계단세대비율"] * dong["노인65"]
     dong["추정고립노인75"] = dong["계단세대비율"] * dong["노인75"]
-    return dong.drop(columns="구계단비율")
+    dong = dong.drop(columns="구계단비율")
+    # 값이 같은 동끼리도 순서가 항상 같도록 자치구·법정동 이름까지 정렬 기준에 넣는다.
+    return dong.sort_values(["추정고립노인65", "자치구", "법정동"],
+                            ascending=[False, True, True]).reset_index(drop=True)
 
 
 def build_gu_table(b, dong, gu_stats):
@@ -80,7 +84,12 @@ def build_gu_table(b, dong, gu_stats):
     gu["고립노인1인당방문건수75"] = gu["방문건수"] / gu["추정고립노인75"]
     gu["고립노인100명당방문요양"] = gu["방문요양이용인원"] / gu["추정고립노인65"] * 100
     gu["노인1인당방문건수"] = gu["방문건수"] / gu["65세이상인구"]
-    return gu
+    # 방문 부족 구: 고립 노인 1인당 방문건수가 낮은 순으로 3분의 1 (25개구 중 9개구)
+    n_low = math.ceil(len(gu) / 3)
+    gu["방문부족구"] = gu["고립노인1인당방문건수"].rank(method="first") <= n_low
+    # 행 순서를 항상 같은 순서(config.SEOUL_GU)로 고정한다.
+    # 순열검정과 부트스트랩은 '몇 번째 행을 뽑는가'로 계산하므로 행 순서가 달라지면 값이 조금 달라진다.
+    return gu.set_index("자치구").loc[config.SEOUL_GU].reset_index()
 
 
 def run_pipeline(b_clean, pop, gu_stats, **stair_options):

@@ -20,10 +20,14 @@ def parse_args():
 
 def save_table(df, name):
     """표를 엑셀에서 바로 열 수 있는 CSV(UTF-8 BOM)로 저장한다."""
-    df.to_csv(config.OUT_DIR / name, index=False, encoding="utf-8-sig")
+    # 소수 6자리로 반올림: 라이브러리 버전에 따라 16번째 자리가 달라지는 것을 막는다.
+    df.round(6).to_csv(config.OUT_DIR / name, index=False, encoding="utf-8-sig")
 
 
 def main():
+    # 한글 윈도우의 옛 콘솔(CP949)에서 표시할 수 없는 글자가 있어도 멈추지 않게 한다.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     args = parse_args()
     config.OUT_DIR.mkdir(exist_ok=True)
 
@@ -55,8 +59,8 @@ def main():
 
     # 5. 저장
     print("[5/5] 결과 저장 중...")
-    save_table(gu.sort_values("추정고립노인65", ascending=False), "table_gu_index.csv")
-    save_table(dong.sort_values("추정고립노인65", ascending=False), "table_dong_index.csv")
+    save_table(gu.sort_values("추정고립노인65", ascending=False, kind="stable"), "table_gu_index.csv")
+    save_table(dong, "table_dong_index.csv")
     save_table(h1["관계표"], "table_h1_relations.csv")
     save_table(h1["순위표"], "table_h1_rank_change.csv")
     save_table(h2["관계표"], "table_h2_relations_65.csv")
