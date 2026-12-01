@@ -65,7 +65,7 @@ def load_gu_stats():
     merged = None
     for name, path in config.GU_FILES.items():
         df = read_csv_any_encoding(path)
-        check_columns(df, ["자치구"], name)
+        check_columns(df, config.GU_COLUMNS[name], path.name)
         df["자치구"] = df["자치구"].str.strip()
         # 숫자에 쉼표가 섞여 있어도 정수로 바꾼다.
         for col in df.columns.drop("자치구"):

@@ -25,6 +25,8 @@ pip install -r requirements.txt
 python main.py
 ```
 
+macOS·Linux에서 `python` 명령이 없으면 `python3 main.py`로 실행한다.
+
 약 10~20초 뒤 화면에 분석 요약이 출력되고, `outputs/` 폴더에 표 15개(CSV), 그림 6개(PNG), `summary.txt`가 저장된다.
 보고서와 발표 영상의 모든 수치와 그림은 이 명령 한 번으로 다시 만들어진다
 (순열검정·부트스트랩·시뮬레이션은 난수 씨앗과 자치구 순서를 고정해 매번 같은 값이 나온다).

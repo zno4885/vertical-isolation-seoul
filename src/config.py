@@ -21,6 +21,13 @@ GU_FILES = {
     "visit": DATA_DIR / "seoul_visiting_health_2025_by_gu.csv",          # 방문건강관리
     "homecare": DATA_DIR / "seoul_home_care_users_by_gu.csv",            # 방문요양
 }
+# 자치구 통계 파일마다 반드시 있어야 하는 열. 하나라도 빠지면 loader가 열 이름을 알려 주고 멈춘다.
+GU_COLUMNS = {
+    "elderly": ["자치구", "총인구", "65세이상인구"],
+    "alone": ["자치구", "독거노인수", "기초수급독거노인수"],
+    "visit": ["자치구", "등록가구", "방문건수"],
+    "homecare": ["자치구", "방문요양이용인원"],
+}
 
 # ----- 건축물대장 63개 열 중 분석에 쓰는 12개 열 (제안서 2.2절) -----
 BUILDING_COLUMNS = [
